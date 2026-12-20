@@ -14,6 +14,7 @@
     <link rel="stylesheet" href="styles.css">
     <script src="charge.js" defer></script>
     <script src="localization.js" defer></script>
+    <script src="vehicle-catalog.js" defer></script>
     <script src="app.js" defer></script>
   </head>
   <body>
@@ -32,6 +33,21 @@
         <time class="finish-time" id="finishTime"></time>
         <div class="result-meta">
           <span id="selectedPowerLabel"></span>
+        </div>
+      </section>
+
+      <section class="panel vehicle-fields" data-i18n-aria-label="vehicle">
+        <div>
+          <label class="field-label" for="vehicleMake" data-i18n="vehicleMake"></label>
+          <select id="vehicleMake" class="select-input"></select>
+        </div>
+        <div>
+          <label class="field-label" for="vehicleModel" data-i18n="vehicleModel"></label>
+          <select id="vehicleModel" class="select-input" disabled></select>
+        </div>
+        <div class="vehicle-version">
+          <label class="field-label" for="vehicleVersion" data-i18n="vehicleVersion"></label>
+          <select id="vehicleVersion" class="select-input" disabled></select>
         </div>
       </section>
 
@@ -66,16 +82,18 @@
           <div>
             <label class="field-label" for="capacityInput" data-i18n="batteryCapacity"></label>
             <div class="input-row">
-              <input id="capacityInput" class="number-input" type="number" min="0.01" step="any" value="60" inputmode="decimal" aria-describedby="capacityUnit" required>
+              <input id="capacityInput" class="number-input" type="number" min="0.01" step="any" value="60" inputmode="decimal" aria-describedby="capacityUnit capacityStatus" required>
               <span id="capacityUnit" class="input-unit" data-i18n="capacityUnit"></span>
             </div>
+            <span id="capacityStatus" class="field-status" hidden></span>
           </div>
           <div>
             <label class="field-label" for="onboardChargerInput" data-i18n="onboardChargerLimit"></label>
             <div class="input-row">
-              <input id="onboardChargerInput" class="number-input" type="number" min="0.01" step="any" value="11" inputmode="decimal" aria-describedby="powerUnit" required>
+              <input id="onboardChargerInput" class="number-input" type="number" min="0.01" step="any" value="11" inputmode="decimal" aria-describedby="powerUnit onboardChargerStatus" required>
               <span id="powerUnit" class="input-unit" data-i18n="powerUnit"></span>
             </div>
+            <span id="onboardChargerStatus" class="field-status" hidden></span>
           </div>
           <div>
             <label class="field-label" for="voltageInput" data-i18n="voltage"></label>
@@ -87,11 +105,12 @@
           </div>
           <div>
             <label class="field-label" for="phasesInput" data-i18n="phases"></label>
-            <select id="phasesInput" class="select-input">
+            <select id="phasesInput" class="select-input" aria-describedby="phasesStatus">
               <option value="1" data-i18n="singlePhase"></option>
               <option value="2" data-i18n="twoPhases"></option>
               <option value="3" data-i18n="threePhase" selected></option>
             </select>
+            <span id="phasesStatus" class="field-status" hidden></span>
           </div>
           <div>
             <label class="field-label" for="efficiencyInput" data-i18n="chargingEfficiency"></label>
@@ -102,6 +121,12 @@
           </div>
         </div>
       </details>
+      <footer class="data-credit">
+        <span data-i18n="vehicleData"></span>
+        <a href="https://github.com/open-ev-data/open-ev-data-dataset">OpenEV Data</a>
+        (<a href="./LICENSE-OPENEVDATA.txt">CDLA-Permissive-2.0</a>),
+        <span data-i18n="vehicleDataCorrections"></span>.
+      </footer>
     </main>
   </body>
 </html>

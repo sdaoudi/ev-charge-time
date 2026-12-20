@@ -272,3 +272,33 @@ h2 {
     padding-top: 34px;
   }
 }
+
+.vehicle-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.vehicle-fields .field-label {
+  margin-top: 0;
+}
+
+.vehicle-version {
+  grid-column: 1 / -1;
+}
+
+.field-status {
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.data-credit {
+  margin: 18px 4px 0;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.data-credit a {
+  color: inherit;
+}

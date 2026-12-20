@@ -1,0 +1,106 @@
+{
+  "overrides": {
+    "tesla:cybertruck:2024:cybertruck": {
+      "phases": 1,
+      "market": "US"
+    },
+    "tesla:cybertruck:2024:cybertruck_cyberbeast": {
+      "phases": 1,
+      "market": "US"
+    },
+    "tesla:cybertruck:2024:cybertruck_long_range": {
+      "phases": 1,
+      "market": "US"
+    },
+    "tesla:cybertruck:2025:cybertruck": {
+      "phases": 1,
+      "market": "US"
+    },
+    "tesla:cybertruck:2025:cybertruck_cyberbeast": {
+      "phases": 1,
+      "market": "US"
+    },
+    "tesla:cybertruck:2025:cybertruck_long_range": {
+      "phases": 1,
+      "market": "US"
+    },
+    "tesla:model_3:2024:model_3_long_range": {
+      "phases": 3,
+      "market": "Europe"
+    },
+    "tesla:model_3:2024:model_3_performance": {
+      "phases": 3,
+      "market": "Europe"
+    },
+    "tesla:model_3:2024:model_3": {
+      "phases": 3,
+      "market": "Europe"
+    },
+    "tesla:model_3:2025:model_3_long_range": {
+      "phases": 3,
+      "market": "Europe"
+    },
+    "tesla:model_3:2025:model_3_performance": {
+      "phases": 3,
+      "market": "Europe"
+    },
+    "tesla:model_3:2025:model_3": {
+      "phases": 3,
+      "market": "Europe"
+    },
+    "tesla:model_s:2025:model_s": {
+      "phases": 3,
+      "market": "Europe"
+    },
+    "tesla:model_s:2025:model_s_plaid": {
+      "phases": 3,
+      "market": "Europe"
+    },
+    "tesla:model_x:2025:model_x": {
+      "phases": 3,
+      "market": "Europe"
+    },
+    "tesla:model_x:2025:model_x_plaid": {
+      "phases": 3,
+      "market": "Europe"
+    },
+    "tesla:model_y:2024:model_y_long_range_awd": {
+      "phases": 3,
+      "market": "Europe"
+    },
+    "tesla:model_y:2024:model_y": {
+      "phases": 3,
+      "market": "Europe"
+    },
+    "tesla:model_y:2024:model_y_performance": {
+      "phases": 3,
+      "market": "Europe"
+    },
+    "tesla:model_y:2025:model_y_long_range_awd": {
+      "phases": 3,
+      "market": "Europe"
+    },
+    "tesla:model_y:2025:model_y": {
+      "phases": 3,
+      "market": "Europe"
+    },
+    "tesla:model_y:2025:model_y_performance": {
+      "phases": 3,
+      "market": "Europe"
+    }
+  },
+  "additions": [
+    {
+      "id": "local:tesla:model_y:2025:standard_rwd_europe",
+      "make": "Tesla",
+      "model": "Model Y",
+      "year": 2025,
+      "version": "Standard RWD",
+      "market": "Europe",
+      "capacityKwh": 60,
+      "capacityEstimated": true,
+      "onboardChargerKw": 11,
+      "phases": 3
+    }
+  ]
+}

@@ -3,8 +3,9 @@
   "private": true,
   "scripts": {
     "generate:manifests": "node scripts/generate-manifests.js",
-    "test": "node --test tests/charge.test.js",
-    "test:e2e": "playwright test"
+    "test": "node --test tests/*.test.js",
+    "test:e2e": "playwright test",
+    "generate:catalog": "node scripts/generate-catalog.js"
   },
   "devDependencies": {
     "@playwright/test": "1.66.1"

@@ -1,6 +1,6 @@
 const scope = self.registration.scope;
 const cachePrefix = `ev-charge-time:${scope}:`;
-const cacheName = `${cachePrefix}v3`;
+const cacheName = `${cachePrefix}v4`;
 const appShell = new Set([
   './',
   './index.html',
@@ -8,6 +8,8 @@ const appShell = new Set([
   './charge.js',
   './localization.js',
   './app.js',
+  './vehicle-catalog.js',
+  './LICENSE-OPENEVDATA.txt',
   './manifest.json',
   './manifest.fr.json',
   './icon-192.png',
