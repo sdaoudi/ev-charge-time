@@ -2,6 +2,7 @@
   "name": "ev-charge-time",
   "private": true,
   "scripts": {
+    "screenshot": "node scripts/capture-screenshot.js",
     "generate:manifests": "node scripts/generate-manifests.js",
     "test": "node --test tests/*.test.js",
     "test:e2e": "playwright test",
