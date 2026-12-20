@@ -191,6 +191,21 @@ h2 {
   margin: 0;
 }
 
+/* Side-by-side sliders: value under the label in both columns, sliders on one line. */
+.range-fields > div {
+  display: flex;
+  flex-direction: column;
+}
+
+.range-fields .range-heading {
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.range-fields .range {
+  margin-top: auto;
+}
+
 .range-heading output {
   font-size: 0.9rem;
   font-weight: 800;
