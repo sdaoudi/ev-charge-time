@@ -7,7 +7,7 @@ const appUrl = pathToFileURL(path.resolve(__dirname, '../index.html')).href;
 test.describe('French browser', () => {
   test.use({ locale: 'fr-CA', timezoneId: 'UTC' });
 
-  test('opening index.html from disk lets the user adjust the charging time and keep a language choice', async ({ page }) => {
+  test('opening index.html from disk lets the user adjust the charging time and keep their settings', async ({ page }) => {
     await page.clock.setFixedTime(new Date('2026-12-20T23:50:00Z'));
     await page.goto(appUrl);
 
@@ -47,10 +47,23 @@ test.describe('French browser', () => {
     await expect(englishDuration.getByText('1h 44m', { exact: true })).toBeVisible();
     await expect(englishDuration.getByText('Ready around 1:34 AM', { exact: true })).toBeVisible();
 
+    await page.getByLabel('Usable battery capacity').fill('64.5');
+    await page.getByLabel('Onboard charger limit').fill('7.4');
+    await page.getByLabel('Charging efficiency').fill('85');
+
     await page.reload();
 
     await expect(page.getByRole('combobox', { name: 'Language' })).toHaveValue('en');
-    await expect(page.getByRole('heading', { name: 'EV Charge Time' })).toBeVisible();
+    await expect(page.getByLabel('Make', { exact: true })).toHaveValue('');
+    await expect(page.getByRole('slider', { name: 'Current charge' })).toHaveValue('50');
+    await expect(page.getByRole('slider', { name: 'Target charge' })).toHaveValue('95');
+    await expect(page.getByRole('slider', { name: 'Charging current' })).toHaveValue('32');
+    await page.getByText('Advanced settings', { exact: true }).click();
+    await expect(page.getByLabel('Usable battery capacity')).toHaveValue('64.5');
+    await expect(page.getByLabel('Onboard charger limit')).toHaveValue('7.4');
+    await expect(page.getByLabel('Voltage')).toHaveValue('120');
+    await expect(page.getByLabel('Phases', { exact: true })).toHaveValue('2');
+    await expect(page.getByLabel('Charging efficiency')).toHaveValue('85');
   });
 });
 
@@ -62,4 +75,61 @@ test.describe('browser with an unsupported language', () => {
 
     await expect(page.getByRole('heading', { name: 'EV Charge Time' })).toBeVisible();
   });
+});
+
+test.describe('North American browser', () => {
+  test.use({ locale: 'en-CA' });
+
+  test('recovers defaults from unreadable settings and a vehicle removed from the catalog', async ({ page }) => {
+    await page.goto(appUrl);
+    await page.getByLabel('Language', { exact: true }).selectOption('fr');
+    await page.evaluate(() => localStorage.setItem('ev-charge-time.settings', '{'));
+    await page.reload();
+
+    await expect(page.getByRole('heading', { name: 'Temps de charge' })).toBeVisible();
+    await page.getByText('Réglages avancés', { exact: true }).click();
+    await expect(page.getByLabel('Tension', { exact: true })).toHaveValue('240');
+    await expect(page.getByLabel('Phases', { exact: true })).toHaveValue('1');
+    await expect(page.getByRole('slider', { name: 'Courant de charge' })).toHaveValue('32');
+
+    await page.evaluate(() => localStorage.setItem('ev-charge-time.settings', JSON.stringify({
+      vehicleId: 'removed-vehicle',
+      capacityKwh: 75,
+      onboardChargerKw: 22,
+      phases: 3,
+      voltage: '120',
+      amp: 40,
+      efficiency: 0.905,
+      targetPercent: 87,
+      currentPercent: 15,
+    })));
+    await page.reload();
+
+    await expect(page.getByLabel('Marque', { exact: true })).toHaveValue('');
+    await expect(page.getByRole('slider', { name: 'Pourcentage actuel' })).toHaveValue('50');
+    await expect(page.getByRole('slider', { name: 'Objectif de charge' })).toHaveValue('87');
+    await expect(page.getByRole('slider', { name: 'Courant de charge' })).toHaveValue('32');
+    await page.getByText('Réglages avancés', { exact: true }).click();
+    await expect(page.getByLabel('Capacité utile')).toHaveValue('60');
+    await expect(page.getByLabel('Plafond du chargeur embarqué')).toHaveValue('11');
+    await expect(page.getByLabel('Tension', { exact: true })).toHaveValue('240');
+    await expect(page.getByLabel('Phases', { exact: true })).toHaveValue('1');
+    await expect(page.getByLabel('Rendement de charge')).toHaveValue('90');
+  });
+});
+
+test('calculates charging time when the browser blocks storage', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(window, 'localStorage', {
+      get() {
+        throw new DOMException('Storage blocked', 'SecurityError');
+      },
+    });
+  });
+  await page.goto(appUrl);
+
+  await page.getByRole('combobox', { name: 'Language' }).selectOption('fr');
+  await page.getByRole('slider', { name: 'Objectif de charge' }).fill('50');
+  const duration = page.getByRole('region', { name: 'Temps de charge restant' });
+  await expect(duration.getByText('0h 00', { exact: true })).toBeVisible();
 });

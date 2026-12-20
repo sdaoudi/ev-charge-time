@@ -21,6 +21,29 @@ const chargingSession = {
   now: new Date('2026-12-20T14:00:00Z'),
 };
 
+test('default charging settings follow the browser locale', () => {
+  const defaults = {
+    vehicleId: '',
+    currentPercent: 50,
+    targetPercent: 80,
+    capacityKwh: 60,
+    onboardChargerKw: 11,
+    voltage: 230,
+    phases: 3,
+    amp: 16,
+    efficiency: 0.9,
+  };
+
+  for (const locale of ['fr-FR', 'fr-CA', 'en-GB', 'de-DE', undefined]) {
+    assert.deepEqual({ ...EVChargeTime.defaultSettings(locale) }, defaults);
+  }
+  for (const locale of ['en-US', 'en-CA', 'en-ca']) {
+    assert.deepEqual({ ...EVChargeTime.defaultSettings(locale) }, {
+      ...defaults, voltage: 240, phases: 1, amp: 32,
+    });
+  }
+});
+
 test('the onboard charger limits power and charging stops at the target', () => {
   const { puissanceKw, heures } = EVChargeTime.estimate(chargingSession);
 

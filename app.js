@@ -1,4 +1,4 @@
-const { estimate } = globalThis.EVChargeTime;
+const { defaultSettings, estimate } = globalThis.EVChargeTime;
 const {
   formatDuration,
   formatFinishTime,
@@ -9,17 +9,7 @@ const {
   translatePage,
 } = globalThis.EVChargeTimeI18n;
 
-const state = {
-  vehicleId: '',
-  currentPercent: 50,
-  targetPercent: 80,
-  amp: 16,
-  capacityKwh: 60,
-  onboardChargerKw: 11,
-  voltage: 230,
-  phases: 3,
-  efficiency: 0.9,
-};
+const state = defaultSettings(navigator.language);
 
 const inputs = {
   currentPercent: document.querySelector('#percentRange'),
@@ -31,6 +21,8 @@ const inputs = {
   phases: document.querySelector('#phasesInput'),
   efficiency: document.querySelector('#efficiencyInput'),
 };
+const settingsKey = 'ev-charge-time.settings';
+const savedFields = Object.keys(inputs).filter(setting => setting !== 'currentPercent');
 
 const catalog = globalThis.EVChargeTimeCatalog.vehicles;
 const vehiclesById = new Map(catalog.map(vehicle => [vehicle.id, vehicle]));
@@ -83,15 +75,20 @@ function syncVehicleInputs() {
   syncVehicleVersions(selected?.id);
 }
 
+function applyVehicleSettings(vehicle) {
+  for (const setting of Object.keys(fieldStatuses)) {
+    state[setting] = vehicle[setting];
+  }
+}
+
 function selectVehicle(id) {
   state.vehicleId = id;
   const vehicle = vehiclesById.get(id);
   if (vehicle) {
-    for (const setting of Object.keys(fieldStatuses)) {
-      state[setting] = vehicle[setting];
-    }
+    applyVehicleSettings(vehicle);
     syncInputs();
   }
+  saveSettings();
   render();
 }
 
@@ -144,26 +141,70 @@ function render() {
   }
 }
 
-function syncInput(setting) {
-  const value = state[setting];
+function writeInput(setting, value) {
   inputs[setting].value = String(setting === 'efficiency' ? Math.round(value * 100) : value);
 }
 
+function readInput(setting) {
+  const value = Number(inputs[setting].value);
+  return setting === 'efficiency' ? value / 100 : value;
+}
+
 function syncInputs() {
-  Object.keys(inputs).forEach(syncInput);
+  for (const setting of Object.keys(inputs)) {
+    writeInput(setting, state[setting]);
+  }
+}
+
+function restoreSettings() {
+  let saved;
+  try {
+    saved = JSON.parse(localStorage.getItem(settingsKey));
+  } catch {
+    return;
+  }
+  if (!saved || typeof saved !== 'object' || Array.isArray(saved)) return;
+
+  const vehicle = vehiclesById.get(saved.vehicleId);
+  if (vehicle) {
+    state.vehicleId = vehicle.id;
+    applyVehicleSettings(vehicle);
+  }
+  const hasVehicleSettings = vehicle || saved.vehicleId === '';
+
+  for (const setting of savedFields) {
+    if (!hasVehicleSettings && Object.hasOwn(fieldStatuses, setting)) continue;
+    const value = saved[setting];
+    if (!Number.isFinite(value)) continue;
+
+    const input = inputs[setting];
+    writeInput(setting, value);
+    if (input.value !== '' && input.validity.valid && readInput(setting) === value) {
+      state[setting] = value;
+    }
+  }
+}
+
+function saveSettings() {
+  const settings = Object.fromEntries(savedFields.map(setting => [setting, state[setting]]));
+  try {
+    localStorage.setItem(settingsKey, JSON.stringify({ vehicleId: state.vehicleId, ...settings }));
+  } catch {
+    // Keep using the selected settings for the current page.
+  }
 }
 
 function bindInputs() {
   for (const [setting, input] of Object.entries(inputs)) {
     input.addEventListener('input', () => {
       if (!input.validity.valid) return;
-      const value = Number(input.value);
-      state[setting] = setting === 'efficiency' ? value / 100 : value;
+      state[setting] = readInput(setting);
+      if (setting !== 'currentPercent') saveSettings();
       render();
     });
 
     input.addEventListener('blur', () => {
-      if (!input.validity.valid) syncInput(setting);
+      if (!input.validity.valid) writeInput(setting, state[setting]);
     });
   }
 }
@@ -178,8 +219,9 @@ function init() {
   });
 
   translatePage();
-  syncInputs();
+  restoreSettings();
   syncVehicleInputs();
+  syncInputs();
   bindInputs();
   bindVehicleInputs();
   render();

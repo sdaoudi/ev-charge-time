@@ -1,4 +1,19 @@
 (() => {
+  function defaultSettings(locale) {
+    const northAmerican = /^en-(us|ca)(-|$)/i.test(locale);
+    return {
+      vehicleId: '',
+      currentPercent: 50,
+      targetPercent: 80,
+      capacityKwh: 60,
+      onboardChargerKw: 11,
+      voltage: northAmerican ? 240 : 230,
+      phases: northAmerican ? 1 : 3,
+      amp: northAmerican ? 32 : 16,
+      efficiency: 0.9,
+    };
+  }
+
   function clampPercent(value) {
     const number = Number(value);
 
@@ -40,5 +55,5 @@
     return { puissanceKw, heures, heureDeFin };
   }
 
-  globalThis.EVChargeTime = Object.freeze({ estimate });
+  globalThis.EVChargeTime = Object.freeze({ defaultSettings, estimate });
 })();
