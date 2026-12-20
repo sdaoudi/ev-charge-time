@@ -30,7 +30,7 @@ La calculatrice se limite à la recharge domestique en courant alternatif et sup
 
 Le catalogue provient d’[OpenEV Data](https://github.com/open-ev-data/open-ev-data-dataset) avec des [corrections locales](vehicle-corrections.json). Les données et l’extrait utilisé dans les tests sont distribués sous [CDLA-Permissive-2.0](LICENSE-OPENEVDATA.txt). Le code de l’application est sous [licence MIT](LICENSE).
 
-Les corrections du nombre de phases des Tesla concernent le marché affiché dans la liste des versions. Pour les Model 3, S, X et Y corrigées localement, elles correspondent à la configuration européenne du chargeur embarqué. Pour le Cybertruck, elles correspondent à la configuration monophasée américaine. La capacité utile de la batterie de la Model Y Standard RWD européenne est estimée à 60 kWh.
+Les corrections du nombre de phases des Tesla concernent le marché affiché dans la liste des versions. Pour les Model 3, S, X et Y corrigées localement, elles correspondent à la configuration européenne du chargeur embarqué. Pour le Cybertruck, elles correspondent à la configuration monophasée américaine. La capacité utile de la batterie de la Model Y Standard RWD européenne est de 64 kWh.
 
 [Chargeurs embarqués selon Tesla France](https://www.tesla.com/fr_fr/support/charging/onboard-charger) · [Puissances de recharge selon Tesla aux États-Unis](https://www.tesla.com/support/charging/wall-connector/) · [Caractéristiques de la Model Y RWD selon EV Database](https://ev-database.org/car/3362/Tesla-Model-Y-RWD)
 

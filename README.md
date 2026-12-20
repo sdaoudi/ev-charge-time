@@ -30,7 +30,7 @@ The estimate assumes constant AC power and efficiency. Actual charging can vary 
 
 The catalog is based on [OpenEV Data](https://github.com/open-ev-data/open-ev-data-dataset) with [local corrections](vehicle-corrections.json). The data and the test excerpt are distributed under [CDLA-Permissive-2.0](LICENSE-OPENEVDATA.txt). The application code is under the [MIT License](LICENSE).
 
-The Tesla phase corrections are specific to the market shown in the selector. The Model 3, S, X, and Y entries with local phase corrections use the European onboard charger configuration. The Cybertruck entries use the US single-phase configuration. The European Model Y Standard RWD uses an estimated 60 kWh of usable battery capacity.
+The Tesla phase corrections are specific to the market shown in the selector. The Model 3, S, X, and Y entries with local phase corrections use the European onboard charger configuration. The Cybertruck entries use the US single-phase configuration. The European Model Y Standard RWD uses 64 kWh of usable battery capacity.
 
 [Tesla France onboard chargers](https://www.tesla.com/fr_fr/support/charging/onboard-charger) · [Tesla US charging speeds](https://www.tesla.com/support/charging/wall-connector/) · [EV Database Model Y RWD specifications](https://ev-database.org/car/3362/Tesla-Model-Y-RWD)
 

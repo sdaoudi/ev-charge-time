@@ -97,8 +97,7 @@
       "year": 2025,
       "version": "Standard RWD",
       "market": "Europe",
-      "capacityKwh": 60,
-      "capacityEstimated": true,
+      "capacityKwh": 64,
       "onboardChargerKw": 11,
       "phases": 3
     }

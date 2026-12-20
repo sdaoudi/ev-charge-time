@@ -30,7 +30,6 @@ const vehicleMake = document.querySelector('#vehicleMake');
 const vehicleModel = document.querySelector('#vehicleModel');
 const vehicleVersion = document.querySelector('#vehicleVersion');
 const estimatedVehicleFields = {
-  capacityKwh: 'capacityEstimated',
   phases: 'phasesEstimated',
 };
 const fieldStatuses = {

@@ -1191,6 +1191,6 @@ globalThis.EVChargeTimeCatalog = {
     {"id":"zeekr:x:2024:x","make":"Zeekr","model":"X","year":2024,"version":"Base","capacityKwh":62,"onboardChargerKw":11,"phases":3,"phasesEstimated":false},
     {"id":"zeekr:x:2025:x_awd","make":"Zeekr","model":"X","year":2025,"version":"All-Wheel Drive","capacityKwh":62,"onboardChargerKw":11,"phases":3,"phasesEstimated":false},
     {"id":"zeekr:x:2025:x","make":"Zeekr","model":"X","year":2025,"version":"Base","capacityKwh":62,"onboardChargerKw":11,"phases":3,"phasesEstimated":false},
-    {"id":"local:tesla:model_y:2025:standard_rwd_europe","make":"Tesla","model":"Model Y","year":2025,"version":"Standard RWD (Europe)","capacityKwh":60,"capacityEstimated":true,"onboardChargerKw":11,"phases":3,"phasesEstimated":false}
+    {"id":"local:tesla:model_y:2025:standard_rwd_europe","make":"Tesla","model":"Model Y","year":2025,"version":"Standard RWD (Europe)","capacityKwh":64,"onboardChargerKw":11,"phases":3,"phasesEstimated":false}
   ],
 };
