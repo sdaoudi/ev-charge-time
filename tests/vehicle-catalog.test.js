@@ -3,6 +3,12 @@ const { test } = require('node:test');
 const { buildCatalog } = require('../scripts/build-catalog.js');
 const fixture = require('./fixtures/open-ev-data-v1.24.0.json');
 
+function fixtureVehicle(uniqueCode) {
+  const vehicle = fixture.vehicles.find(source => source.unique_code === uniqueCode);
+  assert.ok(vehicle, `The fixture has no vehicle ${uniqueCode}`);
+  return vehicle;
+}
+
 test('imports usable capacity, onboard charging and distinct versions of the same trim', () => {
   const versions = buildCatalog(fixture).filter(vehicle => vehicle.make === 'Audi');
 
@@ -33,8 +39,8 @@ test('imports usable capacity, onboard charging and distinct versions of the sam
 });
 
 test('estimates missing phases on either side of the strictly greater than 7.4 kW threshold', () => {
-  const bmw = fixture.vehicles[2];
-  const byd = fixture.vehicles[3];
+  const bmw = fixtureVehicle('bmw:i4:2023:i4_edrive35');
+  const byd = fixtureVehicle('byd:han:2023:han');
   const atThreshold = {
     ...byd,
     unique_code: 'test:threshold',
@@ -48,7 +54,7 @@ test('estimates missing phases on either side of the strictly greater than 7.4 k
 });
 
 test('estimates phases when the upstream count is neither single-phase nor three-phase', () => {
-  const byd = fixture.vehicles[3];
+  const byd = fixtureVehicle('byd:han:2023:han');
   const twoPhases = {
     ...byd,
     unique_code: 'test:two-phases',
@@ -60,7 +66,7 @@ test('estimates phases when the upstream count is neither single-phase nor three
 });
 
 test('omits vehicles that lack positive usable capacity or AC power', () => {
-  const byd = fixture.vehicles[3];
+  const byd = fixtureVehicle('byd:han:2023:han');
   const grossOnly = {
     ...byd,
     unique_code: 'test:gross-only',
