@@ -1,6 +1,6 @@
 const scope = self.registration.scope;
 const cachePrefix = `ev-charge-time:${scope}:`;
-const cacheName = `${cachePrefix}v2`;
+const cacheName = `${cachePrefix}v3`;
 const appShell = new Set([
   './',
   './index.html',

@@ -24,68 +24,84 @@
           <option value="fr" lang="fr" data-i18n="french"></option>
           <option value="en" lang="en" data-i18n="english"></option>
         </select>
-        <p class="hero-copy" data-i18n="intro"></p>
       </header>
 
       <section class="result-card" data-i18n-aria-label="remainingTime" aria-live="polite">
-        <span class="result-label" data-i18n="resultLabel"></span>
+        <span class="result-label" id="resultLabel"></span>
         <strong class="result-time" id="resultTime"></strong>
+        <time class="finish-time" id="finishTime"></time>
         <div class="result-meta">
-          <span id="selectedAmpLabel"></span>
           <span id="selectedPowerLabel"></span>
         </div>
       </section>
 
-      <section class="panel" aria-labelledby="battery-title">
-        <div class="section-heading">
-          <div>
-            <p class="section-kicker" data-i18n="battery"></p>
-            <h2 id="battery-title" data-i18n="percent"></h2>
-          </div>
-          <output class="pill-output" id="percentOutput" for="percentRange"></output>
-        </div>
-
-        <label class="field-label" for="percentRange" data-i18n="currentPercent"></label>
-        <input id="percentRange" class="range" type="range" min="0" max="100" step="1" value="50">
-      </section>
-
-      <section class="panel" aria-labelledby="amp-title">
-        <div class="section-heading">
-          <div>
-            <p class="section-kicker" data-i18n="charging"></p>
-            <h2 id="amp-title" data-i18n="amperage"></h2>
-          </div>
-          <output class="pill-output" id="powerOutput"></output>
-        </div>
-
-        <label class="field-label" for="ampRange" data-i18n="chargingCurrent"></label>
-        <input id="ampRange" class="range" type="range" min="6" max="16" step="1" value="16">
-      </section>
-
-      <section class="panel compact-panel" aria-labelledby="capacity-title">
+      <section class="panel range-fields" data-i18n-aria-label="battery">
         <div>
-          <p class="section-kicker" data-i18n="setting"></p>
-          <h2 id="capacity-title" data-i18n="batteryCapacity"></h2>
+          <div class="range-heading">
+            <label class="field-label" for="percentRange" data-i18n="currentPercent"></label>
+            <output id="percentOutput" for="percentRange"></output>
+          </div>
+          <input id="percentRange" class="range" type="range" min="0" max="100" step="1" value="50">
         </div>
-        <label class="sr-only" for="capacityInput" data-i18n="batteryCapacityKwh"></label>
-        <div class="input-row capacity-row">
-          <input id="capacityInput" class="number-input" type="number" min="1" step="1" value="64" inputmode="decimal">
-          <span class="input-unit" data-i18n="capacityUnit"></span>
+        <div>
+          <div class="range-heading">
+            <label class="field-label" for="targetRange" data-i18n="targetPercent"></label>
+            <output id="targetOutput" for="targetRange"></output>
+          </div>
+          <input id="targetRange" class="range" type="range" min="0" max="100" step="1" value="80">
         </div>
       </section>
 
-      <section class="panel compact-panel phase-panel" aria-labelledby="phase-title">
-        <div>
-          <p class="section-kicker" data-i18n="powerSupply"></p>
-          <h2 id="phase-title" data-i18n="phase"></h2>
+      <div class="panel">
+        <div class="range-heading">
+          <label class="field-label" for="ampRange" data-i18n="chargingCurrent"></label>
+          <output id="ampOutput" for="ampRange"></output>
         </div>
-        <div class="segmented-control" role="radiogroup" data-i18n-aria-label="phaseMode">
-          <input type="radio" name="phaseMode" id="phaseThree" value="three" checked>
-          <label for="phaseThree" class="segment" data-i18n="threePhase"></label>
-          <input type="radio" name="phaseMode" id="phaseSingle" value="single">
-          <label for="phaseSingle" class="segment" data-i18n="singlePhase"></label>
+        <input id="ampRange" class="range" type="range" min="6" max="32" step="1" value="16">
+      </div>
+
+      <details class="panel advanced-settings">
+        <summary data-i18n="advancedSettings"></summary>
+        <div class="settings-fields">
+          <div>
+            <label class="field-label" for="capacityInput" data-i18n="batteryCapacity"></label>
+            <div class="input-row">
+              <input id="capacityInput" class="number-input" type="number" min="0.01" step="any" value="60" inputmode="decimal" aria-describedby="capacityUnit" required>
+              <span id="capacityUnit" class="input-unit" data-i18n="capacityUnit"></span>
+            </div>
+          </div>
+          <div>
+            <label class="field-label" for="onboardChargerInput" data-i18n="onboardChargerLimit"></label>
+            <div class="input-row">
+              <input id="onboardChargerInput" class="number-input" type="number" min="0.01" step="any" value="11" inputmode="decimal" aria-describedby="powerUnit" required>
+              <span id="powerUnit" class="input-unit" data-i18n="powerUnit"></span>
+            </div>
+          </div>
+          <div>
+            <label class="field-label" for="voltageInput" data-i18n="voltage"></label>
+            <select id="voltageInput" class="select-input">
+              <option value="120" data-i18n="voltage120"></option>
+              <option value="230" data-i18n="voltage230" selected></option>
+              <option value="240" data-i18n="voltage240"></option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label" for="phasesInput" data-i18n="phases"></label>
+            <select id="phasesInput" class="select-input">
+              <option value="1" data-i18n="singlePhase"></option>
+              <option value="2" data-i18n="twoPhases"></option>
+              <option value="3" data-i18n="threePhase" selected></option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label" for="efficiencyInput" data-i18n="chargingEfficiency"></label>
+            <div class="input-row">
+              <input id="efficiencyInput" class="number-input" type="number" min="1" max="100" step="1" value="90" inputmode="numeric" aria-describedby="percentUnit" required>
+              <span id="percentUnit" class="input-unit" data-i18n="percentUnit"></span>
+            </div>
+          </div>
         </div>
-      </section>
+      </details>
     </main>
   </body>
 </html>

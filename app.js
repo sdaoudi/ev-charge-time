@@ -1,13 +1,7 @@
-const {
-  calculateHours,
-  clampAmp,
-  clampPercent,
-  getAmpRange,
-  getPowerKw,
-  normalizeCapacity,
-} = globalThis.EVChargeTime;
+const { estimate } = globalThis.EVChargeTime;
 const {
   formatDuration,
+  formatFinishTime,
   formatNumber,
   getLanguage,
   setLanguage,
@@ -17,76 +11,69 @@ const {
 
 const state = {
   currentPercent: 50,
-  selectedAmp: 16,
-  capacityKwh: 64,
-  phaseMode: 'three',
+  targetPercent: 80,
+  amp: 16,
+  capacityKwh: 60,
+  onboardChargerKw: 11,
+  voltage: 230,
+  phases: 3,
+  efficiency: 0.9,
 };
 
-function render({ syncCapacityInput = true } = {}) {
-  const percent = clampPercent(state.currentPercent);
-  const capacity = normalizeCapacity(state.capacityKwh);
-  state.selectedAmp = clampAmp(state.selectedAmp, state.phaseMode);
-  const powerKw = getPowerKw(state.selectedAmp, state.phaseMode);
-  const duration = calculateHours({
-    currentPercent: percent,
-    capacityKwh: capacity,
-    amp: state.selectedAmp,
-    phaseMode: state.phaseMode,
-  });
-  const ampRange = getAmpRange(state.phaseMode);
+const inputs = {
+  currentPercent: document.querySelector('#percentRange'),
+  targetPercent: document.querySelector('#targetRange'),
+  amp: document.querySelector('#ampRange'),
+  capacityKwh: document.querySelector('#capacityInput'),
+  onboardChargerKw: document.querySelector('#onboardChargerInput'),
+  voltage: document.querySelector('#voltageInput'),
+  phases: document.querySelector('#phasesInput'),
+  efficiency: document.querySelector('#efficiencyInput'),
+};
 
-  state.currentPercent = percent;
-  state.capacityKwh = capacity;
+function render() {
+  const { puissanceKw, heures, heureDeFin } = estimate({ ...state, now: new Date() });
+  const current = t('percentValue', { value: formatNumber(state.currentPercent) });
+  const target = t('percentValue', { value: formatNumber(state.targetPercent) });
+  const power = t('powerValue', { value: formatNumber(puissanceKw, { maximumFractionDigits: 2 }) });
 
-  const amps = t('ampValue', { value: formatNumber(state.selectedAmp) });
-  const power = t('powerValue', {
-    value: formatNumber(powerKw, { minimumFractionDigits: 1, maximumFractionDigits: 1 }),
-  });
-  document.querySelector('#resultTime').textContent = formatDuration(duration);
-  document.querySelector('#selectedAmpLabel').textContent = amps;
+  document.querySelector('#resultLabel').textContent = t('resultLabel', { target });
+  document.querySelector('#resultTime').textContent = formatDuration(heures);
   document.querySelector('#selectedPowerLabel').textContent = power;
-  document.querySelector('#percentOutput').textContent = t('percentValue', { value: formatNumber(Math.round(percent)) });
-  document.querySelector('#powerOutput').textContent = t('chargingPower', { amps, power });
-  document.querySelector('#percentRange').value = String(percent);
-  document.querySelector('#ampRange').min = String(ampRange.min);
-  document.querySelector('#ampRange').max = String(ampRange.max);
-  document.querySelector('#ampRange').value = String(state.selectedAmp);
-  document.querySelector('#phaseThree').checked = state.phaseMode === 'three';
-  document.querySelector('#phaseSingle').checked = state.phaseMode === 'single';
-  if (syncCapacityInput) {
-    document.querySelector('#capacityInput').value = String(capacity);
+  document.querySelector('#percentOutput').textContent = current;
+  document.querySelector('#targetOutput').textContent = target;
+  document.querySelector('#ampOutput').textContent = t('ampValue', { value: formatNumber(state.amp) });
+
+  const finishTime = document.querySelector('#finishTime');
+  finishTime.hidden = !Number.isFinite(heureDeFin.getTime());
+  if (!finishTime.hidden) {
+    finishTime.dateTime = heureDeFin.toISOString();
+    finishTime.textContent = t('finishTime', { time: formatFinishTime(heureDeFin) });
   }
 }
 
+function syncInput(setting) {
+  const value = state[setting];
+  inputs[setting].value = String(setting === 'efficiency' ? Math.round(value * 100) : value);
+}
+
+function syncInputs() {
+  Object.keys(inputs).forEach(syncInput);
+}
+
 function bindInputs() {
-  document.querySelector('#percentRange').addEventListener('input', (event) => {
-    state.currentPercent = event.target.value;
-    render();
-  });
-
-  document.querySelector('#ampRange').addEventListener('input', (event) => {
-    state.selectedAmp = Number(event.target.value);
-    render();
-  });
-
-  document.querySelector('#capacityInput').addEventListener('input', (event) => {
-    state.capacityKwh = event.target.value;
-    render({ syncCapacityInput: false });
-  });
-
-  document.querySelector('#capacityInput').addEventListener('blur', (event) => {
-    state.capacityKwh = event.target.value;
-    render();
-  });
-
-  document.querySelectorAll('input[name="phaseMode"]').forEach((radio) => {
-    radio.addEventListener('change', (event) => {
-      if (event.target.checked) {
-        state.phaseMode = event.target.value;
-        render();
-      }
+  for (const [setting, input] of Object.entries(inputs)) {
+    input.addEventListener('input', () => {
+      if (!input.validity.valid) return;
+      const value = Number(input.value);
+      state[setting] = setting === 'efficiency' ? value / 100 : value;
+      render();
     });
-  });
+
+    input.addEventListener('blur', () => {
+      if (!input.validity.valid) syncInput(setting);
+    });
+  }
 }
 
 function init() {
@@ -99,6 +86,7 @@ function init() {
   });
 
   translatePage();
+  syncInputs();
   bindInputs();
   render();
 

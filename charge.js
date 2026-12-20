@@ -1,23 +1,4 @@
 (() => {
-  const POWER_BY_AMP = Object.freeze({
-    6: 4.2,
-    7: 4.9,
-    8: 5.6,
-    9: 6.3,
-    10: 7.0,
-    11: 7.7,
-    12: 8.4,
-    13: 9.1,
-    14: 9.8,
-    15: 10.5,
-    16: 11.1,
-  });
-
-  const AMP_RANGE = Object.freeze({
-    three: Object.freeze({ min: 6, max: 16 }),
-    single: Object.freeze({ min: 6, max: 32 }),
-  });
-
   function clampPercent(value) {
     const number = Number(value);
 
@@ -28,60 +9,36 @@
     return Math.min(100, Math.max(0, number));
   }
 
-  function normalizeCapacity(value) {
-    const number = Number(value);
+  /**
+   * Estimate an AC charge at constant power.
+   *
+   * @param {object} settings
+   * @param {number} settings.capacityKwh Positive usable battery capacity in kWh.
+   * @param {number} settings.currentPercent Current charge in percent, clamped to 0–100.
+   * @param {number} settings.targetPercent Desired charge in percent, clamped to 0–100.
+   * @param {number} settings.voltage Positive voltage per phase in volts.
+   * @param {number} settings.phases Number of phases in use (1, 2, or 3).
+   * @param {number} settings.amp Current per phase in amps, clamped to 6–32.
+   * @param {number} settings.onboardChargerKw Positive AC power limit in kW.
+   * @param {number} settings.efficiency Fraction of power reaching the battery (greater than 0, up to 1).
+   * @param {Date} settings.now Charging start time.
+   * @returns {{ puissanceKw: number, heures: number, heureDeFin: Date }}
+   *   Input power before losses, elapsed hours, and the estimated finish date and time.
+   */
+  function estimate({
+    capacityKwh, currentPercent, targetPercent, voltage, phases,
+    amp, onboardChargerKw, efficiency, now,
+  }) {
+    const currentAmp = Math.max(6, Math.min(32, amp));
+    const puissanceKw = Math.min((phases * voltage * currentAmp) / 1000, onboardChargerKw);
+    const percentToAdd = Math.max(0, clampPercent(targetPercent) - clampPercent(currentPercent));
+    const energyKwh = capacityKwh * (percentToAdd / 100);
+    const heures = energyKwh / (puissanceKw * efficiency);
 
-    if (!Number.isFinite(number) || number <= 0) {
-      return 64;
-    }
+    const heureDeFin = new Date(now.getTime() + heures * 3_600_000);
 
-    return number;
+    return { puissanceKw, heures, heureDeFin };
   }
 
-  function getAmpRange(phaseMode) {
-    return AMP_RANGE[phaseMode] || AMP_RANGE.three;
-  }
-
-  function clampAmp(value, phaseMode) {
-    const range = getAmpRange(phaseMode);
-    const number = Number(value);
-
-    if (!Number.isFinite(number)) {
-      return range.min;
-    }
-
-    return Math.min(range.max, Math.max(range.min, number));
-  }
-
-  function getPowerKw(amp, phaseMode) {
-    const selectedAmp = Number(amp);
-
-    if (phaseMode === 'single') {
-      return (230 * (Number.isFinite(selectedAmp) ? selectedAmp : 16)) / 1000;
-    }
-
-    return POWER_BY_AMP[selectedAmp] || POWER_BY_AMP[16];
-  }
-
-  function calculateHours({ currentPercent, capacityKwh, amp, phaseMode }) {
-    const percent = clampPercent(currentPercent);
-    const capacity = normalizeCapacity(capacityKwh);
-    const powerKw = getPowerKw(amp, phaseMode);
-    const remainingKwh = capacity * ((100 - percent) / 100);
-
-    if (remainingKwh <= 0) {
-      return 0;
-    }
-
-    return remainingKwh / powerKw;
-  }
-
-  globalThis.EVChargeTime = Object.freeze({
-    calculateHours,
-    clampAmp,
-    clampPercent,
-    getAmpRange,
-    getPowerKw,
-    normalizeCapacity,
-  });
+  globalThis.EVChargeTime = Object.freeze({ estimate });
 })();
