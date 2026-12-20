@@ -18,6 +18,9 @@ test.describe('French browser', () => {
     const duration = page.getByRole('region', { name: 'Temps de charge restant' });
     await expect(duration.getByText('1h 49', { exact: true })).toBeVisible();
     await expect(page.getByRole('slider', { name: 'Objectif de charge' })).toHaveValue('80');
+    const current = page.getByRole('slider', { name: 'Courant de charge' });
+    await expect(current).toHaveAttribute('min', '6');
+    await expect(current).toHaveAttribute('max', '32');
 
     await page.getByRole('slider', { name: 'Pourcentage actuel' }).fill('75');
 

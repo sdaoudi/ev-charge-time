@@ -84,6 +84,8 @@ test('a target at or below the current charge gives zero duration', () => {
 });
 
 test('all phase counts use the 6–32 A limits', () => {
+  assert.deepEqual({ ...EVChargeTime.ampLimits }, { min: 6, max: 32 });
+
   for (const [phases, lowestPowerKw, highestPowerKw] of [[1, 1.44, 7.68], [3, 4.32, 23.04]]) {
     const session = {
       ...chargingSession,

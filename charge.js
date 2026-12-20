@@ -1,4 +1,7 @@
 (() => {
+  // Charging current range per phase in amps, also applied to the slider by app.js.
+  const ampLimits = Object.freeze({ min: 6, max: 32 });
+
   function defaultSettings(locale) {
     const northAmerican = /^en-(us|ca)(-|$)/i.test(locale);
     return {
@@ -33,7 +36,7 @@
    * @param {number} settings.targetPercent Desired charge in percent, clamped to 0–100.
    * @param {number} settings.voltage Positive voltage per phase in volts.
    * @param {number} settings.phases Number of phases in use (1 or 3).
-   * @param {number} settings.amp Current per phase in amps, clamped to 6–32.
+   * @param {number} settings.amp Current per phase in amps, clamped to `ampLimits`.
    * @param {number} settings.onboardChargerKw Positive AC power limit in kW.
    * @param {number} settings.efficiency Fraction of power reaching the battery (greater than 0, up to 1).
    * @param {Date} settings.now Charging start time.
@@ -44,7 +47,7 @@
     capacityKwh, currentPercent, targetPercent, voltage, phases,
     amp, onboardChargerKw, efficiency, now,
   }) {
-    const currentAmp = Math.max(6, Math.min(32, amp));
+    const currentAmp = Math.max(ampLimits.min, Math.min(ampLimits.max, amp));
     const puissanceKw = Math.min((phases * voltage * currentAmp) / 1000, onboardChargerKw);
     const percentToAdd = Math.max(0, clampPercent(targetPercent) - clampPercent(currentPercent));
     const energyKwh = capacityKwh * (percentToAdd / 100);
@@ -55,5 +58,5 @@
     return { puissanceKw, heures, heureDeFin };
   }
 
-  globalThis.EVChargeTime = Object.freeze({ defaultSettings, estimate });
+  globalThis.EVChargeTime = Object.freeze({ ampLimits, defaultSettings, estimate });
 })();

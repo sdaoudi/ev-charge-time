@@ -1,4 +1,4 @@
-const { defaultSettings, estimate } = globalThis.EVChargeTime;
+const { ampLimits, defaultSettings, estimate } = globalThis.EVChargeTime;
 const {
   formatDuration,
   formatFinishTime,
@@ -225,6 +225,8 @@ function init() {
   });
 
   translatePage();
+  inputs.amp.min = String(ampLimits.min);
+  inputs.amp.max = String(ampLimits.max);
   restoreSettings();
   syncVehicleInputs();
   syncInputs();
