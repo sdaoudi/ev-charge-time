@@ -21,6 +21,10 @@ const inputs = {
   phases: document.querySelector('#phasesInput'),
   efficiency: document.querySelector('#efficiencyInput'),
 };
+// Settings stored as fractions but entered as whole numbers, such as efficiency in percent.
+const inputScales = {
+  efficiency: 100,
+};
 const settingsKey = 'ev-charge-time.settings';
 const savedFields = Object.keys(inputs).filter(setting => setting !== 'currentPercent');
 
@@ -29,6 +33,8 @@ const vehiclesById = new Map(catalog.map(vehicle => [vehicle.id, vehicle]));
 const vehicleMake = document.querySelector('#vehicleMake');
 const vehicleModel = document.querySelector('#vehicleModel');
 const vehicleVersion = document.querySelector('#vehicleVersion');
+// Settings that a catalog vehicle fills in when selected.
+const vehicleSettings = ['capacityKwh', 'onboardChargerKw', 'phases'];
 const estimatedVehicleFields = {
   phases: 'phasesEstimated',
 };
@@ -75,7 +81,7 @@ function syncVehicleInputs() {
 }
 
 function applyVehicleSettings(vehicle) {
-  for (const setting of Object.keys(fieldStatuses)) {
+  for (const setting of vehicleSettings) {
     state[setting] = vehicle[setting];
   }
 }
@@ -106,7 +112,8 @@ function bindVehicleInputs() {
 
 function renderVehicleFieldStatuses() {
   const vehicle = vehiclesById.get(state.vehicleId);
-  for (const [setting, element] of Object.entries(fieldStatuses)) {
+  for (const setting of vehicleSettings) {
+    const element = fieldStatuses[setting];
     let status = '';
     if (vehicle && state[setting] !== vehicle[setting]) {
       status = t('fieldModified');
@@ -141,12 +148,12 @@ function render() {
 }
 
 function writeInput(setting, value) {
-  inputs[setting].value = String(setting === 'efficiency' ? Math.round(value * 100) : value);
+  const scale = inputScales[setting];
+  inputs[setting].value = String(scale ? Math.round(value * scale) : value);
 }
 
 function readInput(setting) {
-  const value = Number(inputs[setting].value);
-  return setting === 'efficiency' ? value / 100 : value;
+  return Number(inputs[setting].value) / (inputScales[setting] ?? 1);
 }
 
 function syncInputs() {
@@ -172,7 +179,7 @@ function restoreSettings() {
   const hasVehicleSettings = vehicle || saved.vehicleId === '';
 
   for (const setting of savedFields) {
-    if (!hasVehicleSettings && Object.hasOwn(fieldStatuses, setting)) continue;
+    if (!hasVehicleSettings && vehicleSettings.includes(setting)) continue;
     const value = saved[setting];
     if (!Number.isFinite(value)) continue;
 
@@ -198,7 +205,7 @@ function bindInputs() {
     input.addEventListener('input', () => {
       if (!input.validity.valid) return;
       state[setting] = readInput(setting);
-      if (setting !== 'currentPercent') saveSettings();
+      if (savedFields.includes(setting)) saveSettings();
       render();
     });
 
