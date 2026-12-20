@@ -10,6 +10,14 @@
    npm run generate:catalog
    ```
 
+## Change the app name or description
+
+The web app manifests, [`manifest.json`](manifest.json) in English and [`manifest.fr.json`](manifest.fr.json) in French, are generated from the translations in [`localization.js`](localization.js). After changing `appName` or `manifestDescription` in any language, regenerate both manifests and include them in your change.
+
+```sh
+npm run generate:manifests
+```
+
 ## Run the tests
 
 From the repository folder, install the development dependencies and run the unit tests and the browser tests. The browser tests open `index.html` directly from disk among their scenarios.
