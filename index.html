@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#0b0b0d">
+    <title>Temps de charge</title>
+    <link rel="manifest" href="./manifest.json">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Temps de charge">
+    <link rel="icon" href="./icon-192.png" type="image/png">
+    <link rel="apple-touch-icon" href="./icon-192.png">
+    <link rel="stylesheet" href="styles.css">
+    <script src="charge.js" defer></script>
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <main class="app-shell" aria-labelledby="app-title">
+      <header class="hero">
+        <h1 id="app-title">Temps de charge</h1>
+        <p class="hero-copy">Calcule le temps restant pour atteindre 100 % selon ton pourcentage actuel et l'ampérage choisi.</p>
+      </header>
+
+      <section class="result-card" aria-label="Temps de charge restant" aria-live="polite">
+        <span class="result-label">Arrive à 100 % dans</span>
+        <strong class="result-time" id="resultTime">0h 00</strong>
+        <div class="result-meta">
+          <span id="selectedAmpLabel">16A</span>
+          <span id="selectedPowerLabel">11.1 kW</span>
+        </div>
+      </section>
+
+      <section class="panel" aria-labelledby="battery-title">
+        <div class="section-heading">
+          <div>
+            <p class="section-kicker">Batterie actuelle</p>
+            <h2 id="battery-title">Pourcentage</h2>
+          </div>
+          <output class="pill-output" id="percentOutput" for="percentRange">50 %</output>
+        </div>
+
+        <label class="field-label" for="percentRange">Pourcentage actuel</label>
+        <input id="percentRange" class="range" type="range" min="0" max="100" step="1" value="50">
+      </section>
+
+      <section class="panel" aria-labelledby="amp-title">
+        <div class="section-heading">
+          <div>
+            <p class="section-kicker">Recharge</p>
+            <h2 id="amp-title">Ampérage</h2>
+          </div>
+          <output class="pill-output" id="powerOutput">16A · 11.1 kW</output>
+        </div>
+
+        <label class="field-label" for="ampRange">Courant de charge</label>
+        <input id="ampRange" class="range" type="range" min="6" max="16" step="1" value="16">
+      </section>
+
+      <section class="panel compact-panel" aria-labelledby="capacity-title">
+        <div>
+          <p class="section-kicker">Paramètre</p>
+          <h2 id="capacity-title">Capacité batterie</h2>
+        </div>
+        <label class="sr-only" for="capacityInput">Capacité batterie en kWh</label>
+        <div class="input-row capacity-row">
+          <input id="capacityInput" class="number-input" type="number" min="1" step="1" value="64" inputmode="decimal">
+          <span class="input-unit">kWh</span>
+        </div>
+      </section>
+
+      <section class="panel compact-panel phase-panel" aria-labelledby="phase-title">
+        <div>
+          <p class="section-kicker">Alimentation</p>
+          <h2 id="phase-title">Phase</h2>
+        </div>
+        <div class="segmented-control" role="radiogroup" aria-label="Mode de phase">
+          <input type="radio" name="phaseMode" id="phaseThree" value="three" checked>
+          <label for="phaseThree" class="segment">Triphasé</label>
+          <input type="radio" name="phaseMode" id="phaseSingle" value="single">
+          <label for="phaseSingle" class="segment">Monophasé</label>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>

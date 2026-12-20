@@ -1,0 +1,11 @@
+{
+  "name": "ev-charge-time",
+  "private": true,
+  "scripts": {
+    "test": "node --test tests/charge.test.js",
+    "test:e2e": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.1"
+  }
+}
