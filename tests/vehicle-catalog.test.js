@@ -47,6 +47,18 @@ test('estimates missing phases on either side of the strictly greater than 7.4 k
   ]);
 });
 
+test('estimates phases when the upstream count is neither single-phase nor three-phase', () => {
+  const byd = fixture.vehicles[3];
+  const twoPhases = {
+    ...byd,
+    unique_code: 'test:two-phases',
+    charging: { ac: { max_power_kw: 11, phases: 2 } },
+  };
+
+  const [vehicle] = buildCatalog({ vehicles: [twoPhases] });
+  assert.deepEqual([vehicle.phases, vehicle.phasesEstimated], [3, true]);
+});
+
 test('omits vehicles that lack positive usable capacity or AC power', () => {
   const byd = fixture.vehicles[3];
   const grossOnly = {

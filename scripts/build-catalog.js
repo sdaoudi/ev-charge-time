@@ -12,7 +12,7 @@ function importVehicle(vehicle) {
 }
 
 function resolveVehicle({ market, ...vehicle }) {
-  const hasPhases = [1, 2, 3].includes(vehicle.phases);
+  const hasPhases = [1, 3].includes(vehicle.phases);
   const estimatedPhases = vehicle.onboardChargerKw > 7.4 ? 3 : 1;
   return {
     ...vehicle,

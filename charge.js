@@ -32,7 +32,7 @@
    * @param {number} settings.currentPercent Current charge in percent, clamped to 0–100.
    * @param {number} settings.targetPercent Desired charge in percent, clamped to 0–100.
    * @param {number} settings.voltage Positive voltage per phase in volts.
-   * @param {number} settings.phases Number of phases in use (1, 2, or 3).
+   * @param {number} settings.phases Number of phases in use (1 or 3).
    * @param {number} settings.amp Current per phase in amps, clamped to 6–32.
    * @param {number} settings.onboardChargerKw Positive AC power limit in kW.
    * @param {number} settings.efficiency Fraction of power reaching the battery (greater than 0, up to 1).

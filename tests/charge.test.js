@@ -51,17 +51,17 @@ test('the onboard charger limits power and charging stops at the target', () => 
   assert.equal(heures, 2);
 });
 
-test('two phases can supply less power than the onboard charger accepts', () => {
+test('a single phase can supply less power than the onboard charger accepts', () => {
   const { puissanceKw, heures } = EVChargeTime.estimate({
     ...chargingSession,
-    capacityKwh: 19.2,
+    capacityKwh: 9.6,
     voltage: 120,
-    phases: 2,
+    phases: 1,
     amp: 20,
     onboardChargerKw: 11,
   });
 
-  assert.equal(puissanceKw, 4.8);
+  assert.equal(puissanceKw, 2.4);
   assert.equal(heures.toFixed(2), '1.60');
 });
 
@@ -84,7 +84,7 @@ test('a target at or below the current charge gives zero duration', () => {
 });
 
 test('all phase counts use the 6–32 A limits', () => {
-  for (const [phases, lowestPowerKw, highestPowerKw] of [[1, 1.44, 7.68], [2, 2.88, 15.36], [3, 4.32, 23.04]]) {
+  for (const [phases, lowestPowerKw, highestPowerKw] of [[1, 1.44, 7.68], [3, 4.32, 23.04]]) {
     const session = {
       ...chargingSession,
       voltage: 240,

@@ -31,10 +31,12 @@ test.describe('French browser', () => {
     await expect(voltage).toBeHidden();
     await page.getByText('Réglages avancés', { exact: true }).click();
     await voltage.selectOption('120');
-    await page.getByRole('combobox', { name: 'Phases' }).selectOption('2');
+    const phases = page.getByRole('combobox', { name: 'Phases' });
+    await expect(phases.getByRole('option')).toHaveText(['Monophasé', 'Triphasé']);
+    await phases.selectOption('1');
     await page.getByRole('slider', { name: 'Courant de charge' }).fill('32');
 
-    await expect(duration.getByText('1h 44', { exact: true })).toBeVisible();
+    await expect(duration.getByText('3h 28', { exact: true })).toBeVisible();
 
     await page.getByRole('combobox', { name: 'Langue' }).selectOption('en');
 
@@ -44,8 +46,8 @@ test.describe('French browser', () => {
     await expect(page.getByRole('heading', { name: 'EV Charge Time' })).toBeVisible();
     await expect(page.getByRole('slider', { name: 'Current charge' })).toHaveValue('75');
     const englishDuration = page.getByRole('region', { name: 'Remaining charging time' });
-    await expect(englishDuration.getByText('1h 44m', { exact: true })).toBeVisible();
-    await expect(englishDuration.getByText('Ready around 1:34 AM', { exact: true })).toBeVisible();
+    await expect(englishDuration.getByText('3h 28m', { exact: true })).toBeVisible();
+    await expect(englishDuration.getByText('Ready around 3:18 AM', { exact: true })).toBeVisible();
 
     await page.getByLabel('Usable battery capacity').fill('64.5');
     await page.getByLabel('Onboard charger limit').fill('7.4');
@@ -62,7 +64,7 @@ test.describe('French browser', () => {
     await expect(page.getByLabel('Usable battery capacity')).toHaveValue('64.5');
     await expect(page.getByLabel('Onboard charger limit')).toHaveValue('7.4');
     await expect(page.getByLabel('Voltage')).toHaveValue('120');
-    await expect(page.getByLabel('Phases', { exact: true })).toHaveValue('2');
+    await expect(page.getByLabel('Phases', { exact: true })).toHaveValue('1');
     await expect(page.getByLabel('Charging efficiency')).toHaveValue('85');
   });
 });
@@ -115,6 +117,17 @@ test.describe('North American browser', () => {
     await expect(page.getByLabel('Tension', { exact: true })).toHaveValue('240');
     await expect(page.getByLabel('Phases', { exact: true })).toHaveValue('1');
     await expect(page.getByLabel('Rendement de charge')).toHaveValue('90');
+
+    await page.evaluate(() => localStorage.setItem('ev-charge-time.settings', JSON.stringify({
+      vehicleId: '',
+      capacityKwh: 70,
+      phases: 2,
+    })));
+    await page.reload();
+
+    await page.getByText('Réglages avancés', { exact: true }).click();
+    await expect(page.getByLabel('Capacité utile')).toHaveValue('70');
+    await expect(page.getByLabel('Phases', { exact: true })).toHaveValue('1');
   });
 });
 
