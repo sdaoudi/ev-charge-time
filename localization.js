@@ -10,6 +10,8 @@
       remainingTime: 'Remaining charging time',
       resultLabel: 'Time to {target}',
       finishTime: 'Ready around {time}',
+      hour: 'numeric',
+      hourCycle: 'h12',
       timeSeparator: ':',
       vehicle: 'Vehicle',
       vehicleMake: 'Make',
@@ -56,6 +58,8 @@
       remainingTime: 'Temps de charge restant',
       resultLabel: 'Pour atteindre {target}',
       finishTime: 'Prête vers {time}',
+      hour: '2-digit',
+      hourCycle: 'h23',
       timeSeparator: ' h ',
       vehicle: 'Véhicule',
       vehicleMake: 'Marque',
@@ -101,10 +105,11 @@
   }
 
   const storageKey = 'ev-charge-time.language';
+  const defaultLanguage = 'en';
   let language = readLanguage();
 
   function isSupported(value) {
-    return value === 'en' || value === 'fr';
+    return Object.hasOwn(translations, value);
   }
 
   function readLanguage() {
@@ -114,7 +119,8 @@
     } catch {
       // Storage can be disabled or unavailable for local files.
     }
-    return navigator.language?.toLowerCase().split('-')[0] === 'fr' ? 'fr' : 'en';
+    const browserLanguage = navigator.language?.toLowerCase().split('-')[0];
+    return isSupported(browserLanguage) ? browserLanguage : defaultLanguage;
   }
 
   function getLanguage() {
@@ -149,11 +155,8 @@
 
   function formatFinishTime(date) {
     const rounded = new Date(Math.round(date.getTime() / 60_000) * 60_000);
-    const formatted = new Intl.DateTimeFormat(language, {
-      hour: language === 'fr' ? '2-digit' : 'numeric',
-      minute: '2-digit',
-      hourCycle: language === 'fr' ? 'h23' : 'h12',
-    }).format(rounded);
+    const { hour, hourCycle } = translations[language];
+    const formatted = new Intl.DateTimeFormat(language, { hour, minute: '2-digit', hourCycle }).format(rounded);
     return formatted.replace(':', t('timeSeparator'));
   }
 
