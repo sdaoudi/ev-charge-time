@@ -2,11 +2,18 @@ const {
   calculateHours,
   clampAmp,
   clampPercent,
-  formatDuration,
   getAmpRange,
   getPowerKw,
   normalizeCapacity,
 } = globalThis.EVChargeTime;
+const {
+  formatDuration,
+  formatNumber,
+  getLanguage,
+  setLanguage,
+  t,
+  translatePage,
+} = globalThis.EVChargeTimeI18n;
 
 const state = {
   currentPercent: 50,
@@ -31,11 +38,15 @@ function render({ syncCapacityInput = true } = {}) {
   state.currentPercent = percent;
   state.capacityKwh = capacity;
 
+  const amps = t('ampValue', { value: formatNumber(state.selectedAmp) });
+  const power = t('powerValue', {
+    value: formatNumber(powerKw, { minimumFractionDigits: 1, maximumFractionDigits: 1 }),
+  });
   document.querySelector('#resultTime').textContent = formatDuration(duration);
-  document.querySelector('#selectedAmpLabel').textContent = `${state.selectedAmp}A`;
-  document.querySelector('#selectedPowerLabel').textContent = `${powerKw.toFixed(1)} kW`;
-  document.querySelector('#percentOutput').textContent = `${Math.round(percent)} %`;
-  document.querySelector('#powerOutput').textContent = `${state.selectedAmp}A · ${powerKw.toFixed(1)} kW`;
+  document.querySelector('#selectedAmpLabel').textContent = amps;
+  document.querySelector('#selectedPowerLabel').textContent = power;
+  document.querySelector('#percentOutput').textContent = t('percentValue', { value: formatNumber(Math.round(percent)) });
+  document.querySelector('#powerOutput').textContent = t('chargingPower', { amps, power });
   document.querySelector('#percentRange').value = String(percent);
   document.querySelector('#ampRange').min = String(ampRange.min);
   document.querySelector('#ampRange').max = String(ampRange.max);
@@ -79,12 +90,21 @@ function bindInputs() {
 }
 
 function init() {
+  const languageSelect = document.querySelector('#languageSelect');
+  languageSelect.value = getLanguage();
+  languageSelect.addEventListener('change', () => {
+    setLanguage(languageSelect.value);
+    translatePage();
+    render();
+  });
+
+  translatePage();
   bindInputs();
   render();
 
   if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
     navigator.serviceWorker.register('./sw.js').catch(error => {
-      console.warn('Le mode hors ligne est indisponible.', error);
+      console.warn(t('offlineUnavailable'), error);
     });
   }
 }

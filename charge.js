@@ -76,23 +76,10 @@
     return remainingKwh / powerKw;
   }
 
-  function formatDuration(hours) {
-    if (!Number.isFinite(hours) || hours <= 0) {
-      return '0h 00';
-    }
-
-    const totalMinutes = Math.round(hours * 60);
-    const formattedHours = Math.floor(totalMinutes / 60);
-    const formattedMinutes = totalMinutes % 60;
-
-    return `${formattedHours}h ${String(formattedMinutes).padStart(2, '0')}`;
-  }
-
   globalThis.EVChargeTime = Object.freeze({
     calculateHours,
     clampAmp,
     clampPercent,
-    formatDuration,
     getAmpRange,
     getPowerKw,
     normalizeCapacity,

@@ -1,14 +1,13 @@
 {
   "name": "EV Charge Time",
-  "short_name": "Temps de charge",
-  "lang": "fr",
-  "id": "./",
+  "short_name": "EV Charge Time",
+  "lang": "en",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "background_color": "#0b0b0d",
   "theme_color": "#0b0b0d",
-  "description": "Calcule le temps de charge restant selon le pourcentage et l’ampérage.",
+  "description": "Estimate the remaining charging time for your electric vehicle.",
   "icons": [
     {
       "src": "./icon-192.png",

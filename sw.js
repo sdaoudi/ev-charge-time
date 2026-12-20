@@ -1,13 +1,15 @@
 const scope = self.registration.scope;
 const cachePrefix = `ev-charge-time:${scope}:`;
-const cacheName = `${cachePrefix}v1`;
+const cacheName = `${cachePrefix}v2`;
 const appShell = new Set([
   './',
   './index.html',
   './styles.css',
   './charge.js',
+  './localization.js',
   './app.js',
   './manifest.json',
+  './manifest.fr.json',
   './icon-192.png',
   './icon-512.png',
 ].map(path => new URL(path, scope).href));

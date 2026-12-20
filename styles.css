@@ -50,7 +50,22 @@ button {
 }
 
 .hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  column-gap: 12px;
   padding: 12px 2px 18px;
+}
+
+.language-select {
+  min-height: 44px;
+  padding: 0 8px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--panel-strong);
+  color: var(--text);
+  font: inherit;
+  font-weight: 700;
 }
 
 .section-kicker {
@@ -83,6 +98,7 @@ h2 {
 }
 
 .hero-copy {
+  grid-column: 1 / -1;
   max-width: 34ch;
   margin-bottom: 0;
   color: var(--muted);
