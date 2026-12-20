@@ -1,90 +1,242 @@
+const { ampLimits, defaultSettings, estimate } = globalThis.EVChargeTime;
 const {
-  calculateHours,
-  clampAmp,
-  clampPercent,
   formatDuration,
-  getAmpRange,
-  getPowerKw,
-  normalizeCapacity,
-} = globalThis.EVChargeTime;
+  formatFinishTime,
+  formatNumber,
+  getLanguage,
+  setLanguage,
+  t,
+  translatePage,
+} = globalThis.EVChargeTimeI18n;
 
-const state = {
-  currentPercent: 50,
-  selectedAmp: 16,
-  capacityKwh: 64,
-  phaseMode: 'three',
+const state = defaultSettings(navigator.language);
+
+const inputs = {
+  currentPercent: document.querySelector('#percentRange'),
+  targetPercent: document.querySelector('#targetRange'),
+  amp: document.querySelector('#ampRange'),
+  capacityKwh: document.querySelector('#capacityInput'),
+  onboardChargerKw: document.querySelector('#onboardChargerInput'),
+  voltage: document.querySelector('#voltageInput'),
+  phases: document.querySelector('#phasesInput'),
+  efficiency: document.querySelector('#efficiencyInput'),
 };
+// Settings stored as fractions but entered as whole numbers, such as efficiency in percent.
+const inputScales = {
+  efficiency: 100,
+};
+const settingsKey = 'ev-charge-time.settings';
+const savedFields = Object.keys(inputs).filter(setting => setting !== 'currentPercent');
 
-function render({ syncCapacityInput = true } = {}) {
-  const percent = clampPercent(state.currentPercent);
-  const capacity = normalizeCapacity(state.capacityKwh);
-  state.selectedAmp = clampAmp(state.selectedAmp, state.phaseMode);
-  const powerKw = getPowerKw(state.selectedAmp, state.phaseMode);
-  const duration = calculateHours({
-    currentPercent: percent,
-    capacityKwh: capacity,
-    amp: state.selectedAmp,
-    phaseMode: state.phaseMode,
+const catalog = globalThis.EVChargeTimeCatalog.vehicles;
+const vehiclesById = new Map(catalog.map(vehicle => [vehicle.id, vehicle]));
+const vehicleMake = document.querySelector('#vehicleMake');
+const vehicleModel = document.querySelector('#vehicleModel');
+const vehicleVersion = document.querySelector('#vehicleVersion');
+// Settings that a catalog vehicle fills in when selected.
+const vehicleSettings = ['capacityKwh', 'onboardChargerKw', 'phases'];
+const estimatedVehicleFields = {
+  phases: 'phasesEstimated',
+};
+const fieldStatuses = {
+  capacityKwh: document.querySelector('#capacityStatus'),
+  onboardChargerKw: document.querySelector('#onboardChargerStatus'),
+  phases: document.querySelector('#phasesStatus'),
+};
+const vehicleNameOrder = new Intl.Collator('en', { numeric: true });
+
+function uniqueNames(vehicles, field) {
+  return [...new Set(vehicles.map(vehicle => vehicle[field]))].sort(vehicleNameOrder.compare);
+}
+
+function setVehicleOptions(select, placeholderKey, options, value) {
+  const placeholder = new Option(t(placeholderKey), '');
+  placeholder.dataset.i18n = placeholderKey;
+  select.replaceChildren(placeholder, ...options);
+  select.value = value;
+}
+
+function syncVehicleModels(value = '') {
+  const matchingMake = catalog.filter(vehicle => vehicle.make === vehicleMake.value);
+  const options = uniqueNames(matchingMake, 'model').map(name => new Option(name, name));
+  setVehicleOptions(vehicleModel, 'chooseModel', options, value);
+  vehicleModel.disabled = !vehicleMake.value;
+}
+
+function syncVehicleVersions(value = '') {
+  const options = catalog
+    .filter(vehicle => vehicle.make === vehicleMake.value && vehicle.model === vehicleModel.value)
+    .map(vehicle => new Option(`${vehicle.version} (${vehicle.year})`, vehicle.id))
+    .sort((a, b) => vehicleNameOrder.compare(a.text, b.text));
+  setVehicleOptions(vehicleVersion, 'chooseVersion', options, value);
+  vehicleVersion.disabled = !vehicleModel.value;
+}
+
+function syncVehicleInputs() {
+  const selected = vehiclesById.get(state.vehicleId);
+  const options = uniqueNames(catalog, 'make').map(name => new Option(name, name));
+  setVehicleOptions(vehicleMake, 'customVehicle', options, selected?.make ?? '');
+  syncVehicleModels(selected?.model);
+  syncVehicleVersions(selected?.id);
+}
+
+function applyVehicleSettings(vehicle) {
+  for (const setting of vehicleSettings) {
+    state[setting] = vehicle[setting];
+  }
+}
+
+function selectVehicle(id) {
+  state.vehicleId = id;
+  const vehicle = vehiclesById.get(id);
+  if (vehicle) {
+    applyVehicleSettings(vehicle);
+    syncInputs();
+  }
+  saveSettings();
+  render();
+}
+
+function bindVehicleInputs() {
+  vehicleMake.addEventListener('change', () => {
+    syncVehicleModels();
+    syncVehicleVersions();
+    selectVehicle('');
   });
-  const ampRange = getAmpRange(state.phaseMode);
+  vehicleModel.addEventListener('change', () => {
+    syncVehicleVersions();
+    selectVehicle('');
+  });
+  vehicleVersion.addEventListener('change', () => selectVehicle(vehicleVersion.value));
+}
 
-  state.currentPercent = percent;
-  state.capacityKwh = capacity;
+function renderVehicleFieldStatuses() {
+  const vehicle = vehiclesById.get(state.vehicleId);
+  for (const setting of vehicleSettings) {
+    const element = fieldStatuses[setting];
+    let status = '';
+    if (vehicle && state[setting] !== vehicle[setting]) {
+      status = t('fieldModified');
+    } else if (vehicle?.[estimatedVehicleFields[setting]]) {
+      status = t('fieldEstimated');
+    }
+    element.textContent = status;
+    element.hidden = !status;
+  }
+}
 
-  document.querySelector('#resultTime').textContent = formatDuration(duration);
-  document.querySelector('#selectedAmpLabel').textContent = `${state.selectedAmp}A`;
-  document.querySelector('#selectedPowerLabel').textContent = `${powerKw.toFixed(1)} kW`;
-  document.querySelector('#percentOutput').textContent = `${Math.round(percent)} %`;
-  document.querySelector('#powerOutput').textContent = `${state.selectedAmp}A · ${powerKw.toFixed(1)} kW`;
-  document.querySelector('#percentRange').value = String(percent);
-  document.querySelector('#ampRange').min = String(ampRange.min);
-  document.querySelector('#ampRange').max = String(ampRange.max);
-  document.querySelector('#ampRange').value = String(state.selectedAmp);
-  document.querySelector('#phaseThree').checked = state.phaseMode === 'three';
-  document.querySelector('#phaseSingle').checked = state.phaseMode === 'single';
-  if (syncCapacityInput) {
-    document.querySelector('#capacityInput').value = String(capacity);
+function render() {
+  renderVehicleFieldStatuses();
+  const { puissanceKw, heures, heureDeFin } = estimate({ ...state, now: new Date() });
+  const current = t('percentValue', { value: formatNumber(state.currentPercent) });
+  const target = t('percentValue', { value: formatNumber(state.targetPercent) });
+  const power = t('powerValue', { value: formatNumber(puissanceKw, { maximumFractionDigits: 2 }) });
+
+  document.querySelector('#resultLabel').textContent = t('resultLabel', { target });
+  document.querySelector('#resultTime').textContent = formatDuration(heures);
+  document.querySelector('#selectedPowerLabel').textContent = power;
+  document.querySelector('#percentOutput').textContent = current;
+  document.querySelector('#targetOutput').textContent = target;
+  document.querySelector('#ampOutput').textContent = t('ampValue', { value: formatNumber(state.amp) });
+
+  const finishTime = document.querySelector('#finishTime');
+  finishTime.hidden = !Number.isFinite(heureDeFin.getTime());
+  if (!finishTime.hidden) {
+    finishTime.dateTime = heureDeFin.toISOString();
+    finishTime.textContent = t('finishTime', { time: formatFinishTime(heureDeFin) });
+  }
+}
+
+function writeInput(setting, value) {
+  const scale = inputScales[setting];
+  inputs[setting].value = String(scale ? Math.round(value * scale) : value);
+}
+
+function readInput(setting) {
+  return Number(inputs[setting].value) / (inputScales[setting] ?? 1);
+}
+
+function syncInputs() {
+  for (const setting of Object.keys(inputs)) {
+    writeInput(setting, state[setting]);
+  }
+}
+
+function restoreSettings() {
+  let saved;
+  try {
+    saved = JSON.parse(localStorage.getItem(settingsKey));
+  } catch {
+    return;
+  }
+  if (!saved || typeof saved !== 'object' || Array.isArray(saved)) return;
+
+  const vehicle = vehiclesById.get(saved.vehicleId);
+  if (vehicle) {
+    state.vehicleId = vehicle.id;
+    applyVehicleSettings(vehicle);
+  }
+  const hasVehicleSettings = vehicle || saved.vehicleId === '';
+
+  for (const setting of savedFields) {
+    if (!hasVehicleSettings && vehicleSettings.includes(setting)) continue;
+    const value = saved[setting];
+    if (!Number.isFinite(value)) continue;
+
+    const input = inputs[setting];
+    writeInput(setting, value);
+    if (input.value !== '' && input.validity.valid && readInput(setting) === value) {
+      state[setting] = value;
+    }
+  }
+}
+
+function saveSettings() {
+  const settings = Object.fromEntries(savedFields.map(setting => [setting, state[setting]]));
+  try {
+    localStorage.setItem(settingsKey, JSON.stringify({ vehicleId: state.vehicleId, ...settings }));
+  } catch {
+    // Keep using the selected settings for the current page.
   }
 }
 
 function bindInputs() {
-  document.querySelector('#percentRange').addEventListener('input', (event) => {
-    state.currentPercent = event.target.value;
-    render();
-  });
-
-  document.querySelector('#ampRange').addEventListener('input', (event) => {
-    state.selectedAmp = Number(event.target.value);
-    render();
-  });
-
-  document.querySelector('#capacityInput').addEventListener('input', (event) => {
-    state.capacityKwh = event.target.value;
-    render({ syncCapacityInput: false });
-  });
-
-  document.querySelector('#capacityInput').addEventListener('blur', (event) => {
-    state.capacityKwh = event.target.value;
-    render();
-  });
-
-  document.querySelectorAll('input[name="phaseMode"]').forEach((radio) => {
-    radio.addEventListener('change', (event) => {
-      if (event.target.checked) {
-        state.phaseMode = event.target.value;
-        render();
-      }
+  for (const [setting, input] of Object.entries(inputs)) {
+    input.addEventListener('input', () => {
+      if (!input.validity.valid) return;
+      state[setting] = readInput(setting);
+      if (savedFields.includes(setting)) saveSettings();
+      render();
     });
-  });
+
+    input.addEventListener('blur', () => {
+      if (!input.validity.valid) writeInput(setting, state[setting]);
+    });
+  }
 }
 
 function init() {
+  const languageSelect = document.querySelector('#languageSelect');
+  languageSelect.value = getLanguage();
+  languageSelect.addEventListener('change', () => {
+    setLanguage(languageSelect.value);
+    translatePage();
+    render();
+  });
+
+  translatePage();
+  inputs.amp.min = String(ampLimits.min);
+  inputs.amp.max = String(ampLimits.max);
+  restoreSettings();
+  syncVehicleInputs();
+  syncInputs();
   bindInputs();
+  bindVehicleInputs();
   render();
 
   if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
     navigator.serviceWorker.register('./sw.js').catch(error => {
-      console.warn('Le mode hors ligne est indisponible.', error);
+      console.warn(t('offlineUnavailable'), error);
     });
   }
 }

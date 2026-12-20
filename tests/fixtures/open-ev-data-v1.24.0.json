@@ -1,0 +1,250 @@
+{
+  "schema_version": "1.0.0",
+  "generated_at": "2025-12-30T18:56:57.274514516+00:00",
+  "vehicle_count": 7,
+  "metadata": {
+    "etl_version": "1.4.0",
+    "processing_time_ms": 3
+  },
+  "vehicles": [
+    {
+      "unique_code": "audi:a6_e_tron:2024:a6_e_tron",
+      "make": {
+        "slug": "audi",
+        "name": "Audi"
+      },
+      "model": {
+        "slug": "a6_e_tron",
+        "name": "A6 e-tron"
+      },
+      "year": 2024,
+      "trim": {
+        "slug": "base",
+        "name": "Base"
+      },
+      "variant": {
+        "slug": "sportback",
+        "name": "Sportback",
+        "kind": "body_style"
+      },
+      "markets": [
+        "US",
+        "BR",
+        "DE",
+        "GB",
+        "FR",
+        "PT",
+        "IT",
+        "CN",
+        "JP"
+      ],
+      "battery": {
+        "pack_capacity_kwh_gross": 100,
+        "pack_capacity_kwh_net": 94.9
+      },
+      "charging": {
+        "ac": {
+          "max_power_kw": 11,
+          "phases": 3
+        }
+      }
+    },
+    {
+      "unique_code": "audi:a6_e_tron:2024:a6_e_tron_avant",
+      "make": {
+        "slug": "audi",
+        "name": "Audi"
+      },
+      "model": {
+        "slug": "a6_e_tron",
+        "name": "A6 e-tron"
+      },
+      "year": 2024,
+      "trim": {
+        "slug": "base",
+        "name": "Base"
+      },
+      "variant": {
+        "slug": "avant",
+        "name": "Avant",
+        "kind": "body_style"
+      },
+      "markets": [
+        "US",
+        "BR",
+        "DE",
+        "GB",
+        "FR",
+        "PT",
+        "IT",
+        "CN",
+        "JP"
+      ],
+      "battery": {
+        "pack_capacity_kwh_gross": 100,
+        "pack_capacity_kwh_net": 94.9
+      },
+      "charging": {
+        "ac": {
+          "max_power_kw": 11,
+          "phases": 3
+        }
+      }
+    },
+    {
+      "unique_code": "bmw:i4:2023:i4_edrive35",
+      "make": {
+        "slug": "bmw",
+        "name": "BMW"
+      },
+      "model": {
+        "slug": "i4",
+        "name": "i4"
+      },
+      "year": 2023,
+      "trim": {
+        "slug": "edrive35",
+        "name": "eDrive35"
+      },
+      "variant": {
+        "slug": "edrive35",
+        "name": "eDrive35"
+      },
+      "markets": [
+        "US",
+        "DE"
+      ],
+      "battery": {
+        "pack_capacity_kwh_gross": 68.7,
+        "pack_capacity_kwh_net": 66
+      },
+      "charging": {
+        "ac": {
+          "max_power_kw": 11
+        }
+      }
+    },
+    {
+      "unique_code": "byd:han:2023:han",
+      "make": {
+        "slug": "byd",
+        "name": "BYD"
+      },
+      "model": {
+        "slug": "han",
+        "name": "Han"
+      },
+      "year": 2023,
+      "trim": {
+        "slug": "flagship",
+        "name": "Flagship"
+      },
+      "markets": [
+        "BR",
+        "DE",
+        "FR",
+        "CN"
+      ],
+      "battery": {
+        "pack_capacity_kwh_gross": 85.4,
+        "pack_capacity_kwh_net": 85.4
+      },
+      "charging": {
+        "ac": {
+          "max_power_kw": 7
+        }
+      }
+    },
+    {
+      "unique_code": "tesla:cybertruck:2024:cybertruck",
+      "make": {
+        "slug": "tesla",
+        "name": "Tesla"
+      },
+      "model": {
+        "slug": "cybertruck",
+        "name": "Cybertruck"
+      },
+      "year": 2024,
+      "trim": {
+        "slug": "awd",
+        "name": "All-Wheel Drive"
+      },
+      "markets": [
+        "US"
+      ],
+      "battery": {
+        "pack_capacity_kwh_gross": 123,
+        "pack_capacity_kwh_net": 122
+      },
+      "charging": {
+        "ac": {
+          "max_power_kw": 11.5
+        }
+      }
+    },
+    {
+      "unique_code": "bmw:i4:2023:i4",
+      "make": {
+        "slug": "bmw",
+        "name": "BMW"
+      },
+      "model": {
+        "slug": "i4",
+        "name": "i4"
+      },
+      "year": 2023,
+      "trim": {
+        "slug": "edrive40",
+        "name": "eDrive40"
+      },
+      "markets": [
+        "US",
+        "DE"
+      ],
+      "battery": {
+        "pack_capacity_kwh_gross": 83.9,
+        "pack_capacity_kwh_net": 81.3
+      },
+      "charging": {
+        "ac": {
+          "max_power_kw": 11
+        }
+      }
+    },
+    {
+      "unique_code": "bmw:i4:2023:i4_edrive40",
+      "make": {
+        "slug": "bmw",
+        "name": "BMW"
+      },
+      "model": {
+        "slug": "i4",
+        "name": "i4"
+      },
+      "year": 2023,
+      "trim": {
+        "slug": "edrive40",
+        "name": "eDrive40"
+      },
+      "variant": {
+        "slug": "edrive40",
+        "name": "eDrive40",
+        "kind": "extended_range"
+      },
+      "markets": [
+        "US",
+        "DE"
+      ],
+      "battery": {
+        "pack_capacity_kwh_gross": 83.9,
+        "pack_capacity_kwh_net": 81.3
+      },
+      "charging": {
+        "ac": {
+          "max_power_kw": 11
+        }
+      }
+    }
+  ]
+}
